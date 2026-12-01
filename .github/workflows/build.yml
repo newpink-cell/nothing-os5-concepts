@@ -1,0 +1,160 @@
+name: Build APKs
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - "docs/**"
+      - "**.md"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Assemble Money + Health
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.collect.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.11.1"
+
+      # The project arrives as one archive uploaded from the browser. Unpack it once, fill in any
+      # binary pieces it lacks (Geist fonts from npm, the Gradle wrapper, a public demo signing key)
+      # and commit the result.
+      - name: Import source archive
+        if: hashFiles('source.tar.gz', 'bootstrap/source.b64') != ''
+        run: |
+          if [ -f source.tar.gz ]; then tar xzf source.tar.gz && git rm -q source.tar.gz; fi
+          if [ -f bootstrap/source.b64 ]; then base64 -d bootstrap/source.b64 | tar xJ && git rm -q -r bootstrap; fi
+          R=core/design/src/main/res/font
+          if [ ! -f "$R/geist_regular.ttf" ]; then
+            curl -sSL https://registry.npmjs.org/geist/-/geist-1.9.2.tgz | tar xz -C "$RUNNER_TEMP"
+            F="$RUNNER_TEMP/package/dist/fonts"
+            mkdir -p "$R" docs/fonts
+            cp "$F/geist-sans/Geist-Light.ttf" "$R/geist_light.ttf"
+            cp "$F/geist-sans/Geist-Regular.ttf" "$R/geist_regular.ttf"
+            cp "$F/geist-sans/Geist-Medium.ttf" "$R/geist_medium.ttf"
+            cp "$F/geist-sans/Geist-SemiBold.ttf" "$R/geist_semibold.ttf"
+            cp "$F/geist-mono/GeistMono-Regular.ttf" "$R/geist_mono_regular.ttf"
+            cp "$F/geist-mono/GeistMono-Medium.ttf" "$R/geist_mono_medium.ttf"
+            cp "$RUNNER_TEMP/package/LICENSE.txt" docs/fonts/Geist-OFL.txt
+          fi
+          if [ ! -f gradle/wrapper/gradle-wrapper.jar ]; then
+            W="$RUNNER_TEMP/wrapper"
+            mkdir -p "$W" && (cd "$W" && touch settings.gradle && gradle wrapper --gradle-version 8.11.1 --distribution-type bin -q)
+            cp "$W/gradlew" "$W/gradlew.bat" .
+            mkdir -p gradle/wrapper && cp "$W"/gradle/wrapper/* gradle/wrapper/
+          fi
+          chmod +x gradlew
+          if [ ! -f keystore/concept-demo.jks ]; then
+            mkdir -p keystore
+            keytool -genkeypair -keystore keystore/concept-demo.jks -alias concept -keyalg RSA -keysize 2048 \
+              -validity 10000 -storepass android -keypass android \
+              -dname "CN=Nothing OS 5.0 Concepts demo key, O=Concept, C=EG"
+          fi
+          NOREPLY=users.noreply.github.com
+          git config user.name "$GITHUB_ACTOR"
+          git config user.email "$GITHUB_ACTOR_ID+$GITHUB_ACTOR@$NOREPLY"
+          git add -A
+          git commit -q -m "Import Money and Health concept source"
+          git push
+
+      - name: Build release APKs
+        run: |
+          set -o pipefail
+          ./gradlew --no-daemon :app-money:assembleRelease :app-health:assembleRelease 2>&1 | tee build.log
+
+      - name: Summarise build errors
+        if: failure()
+        run: |
+          {
+            echo "## Build errors"
+            echo '```'
+            grep -E "^e: |error:|What went wrong|Could not|Unresolved|> " build.log | head -120 || true
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Collect APKs
+        id: collect
+        run: |
+          V="0.1.${{ github.run_number }}"
+          mkdir -p dist
+          cp app-money/build/outputs/apk/release/app-money-release.apk "dist/Money-$V.apk"
+          cp app-health/build/outputs/apk/release/app-health-release.apk "dist/Health-$V.apk"
+          ls -la dist
+          echo "tag=v$V" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apks
+          path: dist/*.apk
+
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="${{ steps.collect.outputs.tag }}"
+          gh release create "$TAG" dist/*.apk \
+            --repo "${{ github.repository }}" \
+            --target "$(git rev-parse HEAD)" \
+            --title "Money + Health $TAG" \
+            --notes "Two Nothing OS 5.0 concept apps. Install both APKs on Android 12 or newer (built for Nothing Phone (3a) on Nothing OS 5.0). Unofficial design concept, not affiliated with Nothing Technology."
+
+  screenshots:
+    name: Emulator screenshots
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: apks
+          path: dist
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Capture screens
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_7
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: bash scripts/screenshots.sh dist shots
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screenshots
+          path: shots/*.png
+
+      - name: Attach screenshots to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd shots && zip -q ../screenshots.zip *.png && cd ..
+          gh release upload "${{ needs.build.outputs.tag }}" screenshots.zip shots/*.png --repo "${{ github.repository }}" --clobber
