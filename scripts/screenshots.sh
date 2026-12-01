@@ -8,6 +8,12 @@ mkdir -p "$OUT"
 adb install -r "$APKS"/Money-*.apk
 adb install -r "$APKS"/Health-*.apk
 
+# CI emulators often show a "Pixel Launcher isn't responding" dialog over everything.
+# The apps are opened directly, so switch the launcher off and let the system settle.
+adb shell pm disable-user --user 0 com.google.android.apps.nexuslauncher > /dev/null 2>&1 || true
+adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS > /dev/null 2>&1 || true
+sleep 20
+
 M=dev.yehiaseyam.concept.money/dev.yehia.nothing.money.MoneyActivity
 H=dev.yehiaseyam.concept.health/dev.yehia.nothing.health.HealthActivity
 
@@ -17,6 +23,8 @@ shot() {
   adb shell am force-stop "${comp%%/*}"
   adb shell am start -W -n "$comp" "$@" > /dev/null
   sleep 5
+  adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS > /dev/null 2>&1 || true
+  sleep 1
   adb exec-out screencap -p > "$OUT/$name.png"
 }
 
