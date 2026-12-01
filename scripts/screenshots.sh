@@ -1,0 +1,55 @@
+#!/usr/bin/env bash
+# Installs both APKs on the CI emulator and captures every screen in dark and light mode.
+set -u
+APKS="$1"
+OUT="$2"
+mkdir -p "$OUT"
+
+adb install -r "$APKS"/Money-*.apk
+adb install -r "$APKS"/Health-*.apk
+
+M=dev.yehiaseyam.concept.money/dev.yehia.nothing.money.MoneyActivity
+H=dev.yehiaseyam.concept.health/dev.yehia.nothing.health.HealthActivity
+
+shot() {
+  local comp="$1" name="$2"
+  shift 2
+  adb shell am force-stop "${comp%%/*}"
+  adb shell am start -W -n "$comp" "$@" > /dev/null
+  sleep 5
+  adb exec-out screencap -p > "$OUT/$name.png"
+}
+
+scroll_shot() {
+  local name="$1"
+  adb shell input swipe 540 1900 540 700 400
+  sleep 2
+  adb exec-out screencap -p > "$OUT/$name.png"
+}
+
+for mode in dark light; do
+  if [ "$mode" = dark ]; then adb shell cmd uimode night yes; else adb shell cmd uimode night no; fi
+  sleep 3
+
+  shot "$M" "money-1-overview-$mode" --ei tab 0
+  scroll_shot "money-1b-overview-scrolled-$mode"
+  scroll_shot "money-1c-overview-bottom-$mode"
+  shot "$M" "money-2-activity-$mode" --ei tab 1
+  shot "$M" "money-3-budgets-$mode" --ei tab 2
+  scroll_shot "money-3b-budgets-scrolled-$mode"
+  shot "$M" "money-4-add-$mode" --ei tab 0 --es sheet add
+  shot "$M" "money-5-settings-$mode" --ei tab 0 --es sheet settings
+  shot "$M" "money-6-widget-$mode" --es sheet widget
+
+  shot "$H" "health-1-today-$mode" --ei tab 0
+  scroll_shot "health-1b-today-scrolled-$mode"
+  scroll_shot "health-1c-today-bottom-$mode"
+  shot "$H" "health-2-sleep-$mode" --ei tab 1
+  scroll_shot "health-2b-sleep-scrolled-$mode"
+  shot "$H" "health-3-heart-$mode" --ei tab 2
+  scroll_shot "health-3b-heart-scrolled-$mode"
+  shot "$H" "health-4-trends-$mode" --ei tab 3
+  shot "$H" "health-5-widget-$mode" --es sheet widget
+done
+
+ls -la "$OUT"
