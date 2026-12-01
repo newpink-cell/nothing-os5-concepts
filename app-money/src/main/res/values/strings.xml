@@ -1,5 +1,5 @@
 <resources>
     <string name="app_name">Money</string>
     <string name="widget_label">Money</string>
-    <string name="widget_description">Today's spend and your budget cycle, in dot-matrix.</string>
+    <string name="widget_description">Today\'s spend and your budget cycle, in dot-matrix.</string>
 </resources>
