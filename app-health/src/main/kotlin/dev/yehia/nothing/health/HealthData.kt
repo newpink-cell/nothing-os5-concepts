@@ -170,14 +170,14 @@ class HealthStore(context: Context) {
     private val todayKey = "water_" + LocalDate.now().toEpochDay()
 
     /** Glasses of water today. Until you log one, a believable demo value based on the hour. */
-    var water by mutableIntStateOf(
+    private val waterState = mutableIntStateOf(
         prefs.getInt(todayKey, ((LocalTime.now().hour - 7) / 2).coerceIn(0, 8)),
     )
-        private set
+    val water: Int get() = waterState.intValue
 
     fun setWater(glasses: Int) {
-        water = glasses.coerceIn(0, WATER_GOAL)
-        prefs.edit().putInt(todayKey, water).apply()
+        waterState.intValue = glasses.coerceIn(0, WATER_GOAL)
+        prefs.edit().putInt(todayKey, waterState.intValue).apply()
     }
 
     companion object {
