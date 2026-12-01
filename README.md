@@ -12,6 +12,24 @@ This is an unofficial design concept by Yehia Seyam, made as a pitch. It is not 
 - Install on any phone running Android 12 or newer. Built and tuned for Nothing Phone (3a) on Nothing OS 5.0.
 - Long-press your home screen and add the Money and Health widgets.
 - Each push to `main` builds fresh APKs in GitHub Actions and captures every screen on an emulator, in dark and light mode, attached to the release.
+- Both apps are signed with a public demo key kept in `keystore/` (password `android`), so newer builds install over older ones. It is not a release key.
+
+## Screens
+
+Captured on an Android emulator by CI on every build (dark mode shown, light mode is in the release too).
+
+<p>
+<img src="https://github.com/newpink-cell/nothing-os5-concepts/releases/latest/download/money-1-overview-dark.png" width="200" alt="Money overview">
+<img src="https://github.com/newpink-cell/nothing-os5-concepts/releases/latest/download/money-3-budgets-dark.png" width="200" alt="Money budgets">
+<img src="https://github.com/newpink-cell/nothing-os5-concepts/releases/latest/download/money-4-add-dark.png" width="200" alt="Money add payment">
+<img src="https://github.com/newpink-cell/nothing-os5-concepts/releases/latest/download/money-2-activity-dark.png" width="200" alt="Money activity">
+</p>
+<p>
+<img src="https://github.com/newpink-cell/nothing-os5-concepts/releases/latest/download/health-1-today-dark.png" width="200" alt="Health today">
+<img src="https://github.com/newpink-cell/nothing-os5-concepts/releases/latest/download/health-2-sleep-dark.png" width="200" alt="Health sleep">
+<img src="https://github.com/newpink-cell/nothing-os5-concepts/releases/latest/download/health-3-heart-dark.png" width="200" alt="Health heart">
+<img src="https://github.com/newpink-cell/nothing-os5-concepts/releases/latest/download/health-4-trends-dark.png" width="200" alt="Health trends">
+</p>
 
 ## The apps
 
