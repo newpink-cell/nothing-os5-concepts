@@ -23,6 +23,7 @@ import kotlin.math.sin
 enum class NGlyph {
     Overview, Activity, Budgets, Plus, More, Heart, Moon, Trends, Today,
     Close, Back, Search, Check, Backspace, Drop,
+    Edit, Trash, Repeat, Bell, ChevronLeft, ChevronRight, Share,
 }
 
 @Composable
@@ -118,6 +119,34 @@ fun DrawScope.drawNIcon(glyph: NGlyph, color: Color) {
         NGlyph.Backspace -> {
             poly(9f, 6f, 20f, 6f, 20f, 18f, 9f, 18f, 3.5f, 12f, close = true)
             line(12f, 9.5f, 16.5f, 14.5f); line(16.5f, 9.5f, 12f, 14.5f)
+        }
+        NGlyph.Edit -> {
+            poly(5f, 19f, 5.5f, 15f, 15.5f, 5f, 19f, 8.5f, 9f, 18.5f, close = true)
+            line(13.5f, 7f, 17f, 10.5f)
+        }
+        NGlyph.Trash -> {
+            line(4.5f, 7f, 19.5f, 7f)
+            poly(9.5f, 7f, 9.5f, 4.5f, 14.5f, 4.5f, 14.5f, 7f)
+            poly(6.5f, 7f, 7.5f, 19.5f, 16.5f, 19.5f, 17.5f, 7f)
+            line(10.5f, 10.5f, 10.5f, 16f); line(13.5f, 10.5f, 13.5f, 16f)
+        }
+        NGlyph.Repeat -> {
+            poly(4.5f, 11f, 4.5f, 8f, 18f, 8f)
+            poly(15f, 5f, 18f, 8f, 15f, 11f)
+            poly(19.5f, 13f, 19.5f, 16f, 6f, 16f)
+            poly(9f, 19f, 6f, 16f, 9f, 13f)
+        }
+        NGlyph.Bell -> {
+            poly(6f, 16.5f, 6f, 11f, 7f, 7.5f, 9.5f, 5.5f, 12f, 5f, 14.5f, 5.5f, 17f, 7.5f, 18f, 11f, 18f, 16.5f, close = true)
+            line(4.5f, 16.5f, 19.5f, 16.5f)
+            dot(12f, 19.5f, 1.6f)
+        }
+        NGlyph.ChevronLeft -> poly(14.5f, 5.5f, 8f, 12f, 14.5f, 18.5f)
+        NGlyph.ChevronRight -> poly(9.5f, 5.5f, 16f, 12f, 9.5f, 18.5f)
+        NGlyph.Share -> {
+            line(12f, 4.5f, 12f, 15f)
+            poly(8f, 8.5f, 12f, 4.5f, 16f, 8.5f)
+            poly(5.5f, 12.5f, 5.5f, 19.5f, 18.5f, 19.5f, 18.5f, 12.5f)
         }
         NGlyph.Drop -> {
             val p = Path().apply {

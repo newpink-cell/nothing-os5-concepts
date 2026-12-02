@@ -5,6 +5,7 @@ composeBom = "2025.02.00"
 activityCompose = "1.9.3"
 coreKtx = "1.15.0"
 haze = "1.5.0"
+healthConnect = "1.1.0"
 
 [libraries]
 compose-bom = { group = "androidx.compose", name = "compose-bom", version.ref = "composeBom" }
@@ -17,6 +18,7 @@ compose-ui-tooling = { group = "androidx.compose.ui", name = "ui-tooling" }
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
 androidx-activity-compose = { group = "androidx.activity", name = "activity-compose", version.ref = "activityCompose" }
 haze = { group = "dev.chrisbanes.haze", name = "haze", version.ref = "haze" }
+health-connect = { group = "androidx.health.connect", name = "connect-client", version.ref = "healthConnect" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

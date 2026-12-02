@@ -35,21 +35,28 @@ scroll_shot() {
   adb exec-out screencap -p > "$OUT/$name.png"
 }
 
+# First run, before any data: Money's onboarding and Health's Health Connect screen.
+adb shell cmd uimode night yes
+sleep 3
+shot "$M" "money-0-onboarding-dark"
+shot "$H" "health-0-connect-dark"
+
 for mode in dark light; do
   if [ "$mode" = dark ]; then adb shell cmd uimode night yes; else adb shell cmd uimode night no; fi
   sleep 3
 
-  shot "$M" "money-1-overview-$mode" --ei tab 0
+  # "sample" skips onboarding with the opt-in sample data, since the emulator has no real data.
+  shot "$M" "money-1-overview-$mode" --ez sample true --ei tab 0
   scroll_shot "money-1b-overview-scrolled-$mode"
   scroll_shot "money-1c-overview-bottom-$mode"
   shot "$M" "money-2-activity-$mode" --ei tab 1
   shot "$M" "money-3-budgets-$mode" --ei tab 2
   scroll_shot "money-3b-budgets-scrolled-$mode"
-  shot "$M" "money-4-add-$mode" --ei tab 0 --es sheet add
-  shot "$M" "money-5-settings-$mode" --ei tab 0 --es sheet settings
-  shot "$M" "money-6-widget-$mode" --es sheet widget
+  shot "$M" "money-4-add-$mode" --es sheet add
+  shot "$M" "money-5-settings-$mode" --es sheet settings
+  scroll_shot "money-5b-settings-scrolled-$mode"
 
-  shot "$H" "health-1-today-$mode" --ei tab 0
+  shot "$H" "health-1-today-$mode" --ez sample true --ei tab 0
   scroll_shot "health-1b-today-scrolled-$mode"
   scroll_shot "health-1c-today-bottom-$mode"
   shot "$H" "health-2-sleep-$mode" --ei tab 1
@@ -57,7 +64,8 @@ for mode in dark light; do
   shot "$H" "health-3-heart-$mode" --ei tab 2
   scroll_shot "health-3b-heart-scrolled-$mode"
   shot "$H" "health-4-trends-$mode" --ei tab 3
-  shot "$H" "health-5-widget-$mode" --es sheet widget
+  shot "$H" "health-5-settings-$mode" --es sheet settings
+  scroll_shot "health-5b-settings-scrolled-$mode"
 done
 
 ls -la "$OUT"

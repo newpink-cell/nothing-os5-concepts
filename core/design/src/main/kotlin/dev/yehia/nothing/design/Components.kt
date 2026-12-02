@@ -385,10 +385,15 @@ fun ColumnScope.LookSettings(
         NothingTheme.type.bodySmall,
         color = p.text2,
     )
-    Hairline()
+}
+
+/** Footer for settings sheets. */
+@Composable
+fun AboutNote(appName: String) {
     NText(
-        "$appName is a design concept by Yehia Seyam. Not affiliated with Nothing Technology. Demo data only.",
+        "$appName is a Nothing OS 5.0 concept by Yehia Seyam. Not affiliated with Nothing Technology. " +
+            "Your data stays on this phone.",
         NothingTheme.type.bodySmall,
-        color = p.text3,
+        color = NothingTheme.palette.text3,
     )
 }

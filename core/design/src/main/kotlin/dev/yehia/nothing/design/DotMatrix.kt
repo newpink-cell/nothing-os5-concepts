@@ -30,6 +30,7 @@ object DotFont {
         '8' to arrayOf(".###.", "#...#", "#...#", ".###.", "#...#", "#...#", ".###."),
         '9' to arrayOf(".###.", "#...#", "#...#", ".####", "....#", "...#.", ".##.."),
         '£' to arrayOf("..##.", ".#..#", ".#...", "####.", ".#...", ".#...", "#####"),
+        '€' to arrayOf("..###", ".#...", "####.", ".#...", "####.", ".#...", "..###"),
         '$' to arrayOf("..#..", ".####", "#.#..", ".###.", "..#.#", "####.", "..#.."),
         ',' to arrayOf(".", ".", ".", ".", ".", "#", "#"),
         '.' to arrayOf(".", ".", ".", ".", ".", ".", "#"),
@@ -68,6 +69,9 @@ object DotFont {
     )
 
     fun glyph(c: Char): Array<String> = glyphs[c.uppercaseChar()] ?: glyphs.getValue(' ')
+
+    /** True when every character of [text] has a glyph, so it can be drawn in dot-matrix. */
+    fun supports(text: String): Boolean = text.all { glyphs.containsKey(it.uppercaseChar()) }
 
     fun widthInCells(text: String): Int =
         if (text.isEmpty()) 0 else text.sumOf { glyph(it)[0].length } + (text.length - 1)

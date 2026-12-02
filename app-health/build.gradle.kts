@@ -56,4 +56,5 @@ android {
 
 dependencies {
     implementation(project(":core:design"))
+    implementation(libs.health.connect)
 }

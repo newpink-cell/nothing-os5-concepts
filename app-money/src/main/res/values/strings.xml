@@ -1,5 +1,8 @@
 <resources>
     <string name="app_name">Money</string>
     <string name="widget_label">Money</string>
-    <string name="widget_description">Today\'s spend and your budget cycle, in dot-matrix.</string>
+    <string name="widget_description">Today\'s spend, your budget cycle, and a quick add button.</string>
+    <string name="capture_label">Money auto-logging</string>
+    <string name="shortcut_add_short">Add payment</string>
+    <string name="shortcut_add_long">Add a payment or income</string>
 </resources>

@@ -20,7 +20,6 @@ import dev.yehia.nothing.design.DotFont
 import dev.yehia.nothing.design.Fmt
 import dev.yehia.nothing.design.drawDotText
 import dev.yehia.nothing.design.resolveAccent
-import java.time.LocalDateTime
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.roundToInt
@@ -46,9 +45,11 @@ class HealthWidget : AppWidgetProvider() {
         }
 
         private fun update(context: Context, manager: AppWidgetManager, id: Int) {
-            val s = HealthDemo.summary(LocalDateTime.now())
+            // Widgets can't read Health Connect in the background, so they show what the app last read today.
+            val settings = HealthSettings(context)
+            val cached = settings.cachedSteps()
             val views = RemoteViews(context.packageName, R.layout.widget_health)
-            views.setImageViewBitmap(R.id.widget_image, render(context, s.steps, s.goal))
+            views.setImageViewBitmap(R.id.widget_image, render(context, cached?.first, settings.stepGoal, cached?.second))
             val intent = Intent(context, HealthActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             val pi = PendingIntent.getActivity(
                 context, 0, intent,
@@ -58,11 +59,11 @@ class HealthWidget : AppWidgetProvider() {
             manager.updateAppWidget(id, views)
         }
 
-        fun render(context: Context, steps: Int, goal: Int): Bitmap {
+        fun render(context: Context, steps: Int?, goal: Int, time: String? = null): Bitmap {
             val night = (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
                 Configuration.UI_MODE_NIGHT_YES
             val fg = if (night) Color.WHITE else Color.BLACK
-            val accent = resolveAccent(context, HealthStore(context).accent, night).toArgb()
+            val accent = resolveAccent(context, HealthSettings(context).accent, night).toArgb()
             val size = 512
             val bmp = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
             val c = Canvas(bmp)
@@ -70,12 +71,13 @@ class HealthWidget : AppWidgetProvider() {
             val dots = 48
             val dotR = 8f
             val radius = size / 2f - 52f
-            val lit = ((steps.toFloat() / goal).coerceIn(0f, 1f) * dots).roundToInt()
+            val count = steps ?: 0
+            val lit = ((count.toFloat() / goal).coerceIn(0f, 1f) * dots).roundToInt()
             val paint = Paint(Paint.ANTI_ALIAS_FLAG)
             for (i in 0 until dots) {
                 val a = (-90.0 + 360.0 * i / dots) * PI / 180.0
                 paint.color = when {
-                    steps >= goal -> fg
+                    count >= goal -> fg
                     i == lit - 1 -> accent
                     i < lit -> fg
                     else -> ColorUtils.setAlphaComponent(fg, 34)
@@ -83,10 +85,10 @@ class HealthWidget : AppWidgetProvider() {
                 c.drawCircle(size / 2f + radius * cos(a).toFloat(), size / 2f + radius * sin(a).toFloat(), dotR, paint)
             }
 
-            val text = Fmt.int(steps)
+            val text = steps?.let { Fmt.int(it) } ?: "--"
             val pitch = minOf(12f, 260f / DotFont.widthInCells(text))
             val w = DotFont.widthInCells(text) * pitch
-            val on = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = fg }
+            val on = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = if (steps == null) ColorUtils.setAlphaComponent(fg, 110) else fg }
             c.drawDotText(text, (size - w) / 2f, size / 2f - pitch * 3.5f - 14f, pitch, on)
 
             val label = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -96,7 +98,12 @@ class HealthWidget : AppWidgetProvider() {
                 textAlign = Paint.Align.CENTER
                 color = ColorUtils.setAlphaComponent(fg, 150)
             }
-            c.drawText("STEPS", size / 2f, size / 2f + pitch * 3.5f + 34f, label)
+            val caption = when {
+                steps == null -> "OPEN HEALTH"
+                time.isNullOrBlank() -> "STEPS"
+                else -> "STEPS  $time"
+            }
+            c.drawText(caption, size / 2f, size / 2f + pitch * 3.5f + 34f, label)
             return bmp
         }
     }

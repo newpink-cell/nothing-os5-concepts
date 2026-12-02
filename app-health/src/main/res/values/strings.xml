@@ -1,5 +1,6 @@
 <resources>
     <string name="app_name">Health</string>
     <string name="widget_label">Health</string>
-    <string name="widget_description">Steps today as a Glyph-style ring of dots.</string>
+    <string name="widget_description">Steps today as a Glyph-style ring of dots. Updates when you open Health.</string>
+    <string name="privacy_label">Health privacy</string>
 </resources>
