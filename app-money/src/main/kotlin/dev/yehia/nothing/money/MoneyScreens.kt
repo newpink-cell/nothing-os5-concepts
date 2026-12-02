@@ -302,7 +302,7 @@ fun Overview(
                     }
                     MoneyDots(fmt, if (s.isCurrent) s.todaySpent else s.daily.maxOrNull() ?: 0L, pitch = 4.4.dp, showFraction = false)
                     Label(
-                        if (s.isCurrent) "${s.todayCount} payments" else s.start.plusDays(s.daily.indexOf(s.daily.maxOrNull() ?: 0L).toLong()).format(shortFmt),
+                        if (s.isCurrent) if (s.todayCount == 1) "1 payment" else "${s.todayCount} payments" else s.start.plusDays(s.daily.indexOf(s.daily.maxOrNull() ?: 0L).toLong()).format(shortFmt),
                         color = p.text3,
                     )
                 }
