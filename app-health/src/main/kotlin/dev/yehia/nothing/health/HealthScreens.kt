@@ -261,12 +261,13 @@ private fun WaterCard(
                 }
             }
         }
-        Label(
+        NText(
             when {
-                sample -> "Tap + to log $glassMl ml. Tap the last glass to take it back"
-                synced -> "Tap + to log $glassMl ml to Health Connect"
-                else -> "Saved on this phone. Allow water in Health Connect to sync it"
+                sample -> "Tap + to log $glassMl ml. Tap the last glass to take it back."
+                synced -> "Tap + to log $glassMl ml to Health Connect. Tap the last glass to take it back."
+                else -> "Saved on this phone. Allow water in Health Connect to sync it."
             },
+            NothingTheme.type.bodySmall,
             color = p.text3,
         )
     }
