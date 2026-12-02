@@ -6,7 +6,7 @@ plugins {
 
 android {
     namespace = "dev.yehia.nothing.design"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         minSdk = 31
