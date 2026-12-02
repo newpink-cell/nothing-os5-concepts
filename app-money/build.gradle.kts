@@ -8,7 +8,7 @@ val ciVersion = (System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInt()
 
 android {
     namespace = "dev.yehia.nothing.money"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "dev.yehiaseyam.concept.money"
