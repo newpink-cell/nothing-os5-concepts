@@ -113,16 +113,16 @@ fun ColumnScope.SettingsSheet(
             },
         )
     }
-    SettingRow("Glass size") {
-        Segmented(
-            glassSizes.map { "$it ml" },
-            glassSizes.indexOf(glassMl).coerceAtLeast(0),
-            {
-                settings.glassMl = glassSizes[it]
-                onChanged()
-            },
-        )
-    }
+    SettingRow("Glass size", subtitle = "How much one tap logs")
+    Segmented(
+        glassSizes.map { "$it ml" },
+        glassSizes.indexOf(glassMl).coerceAtLeast(0),
+        {
+            settings.glassMl = glassSizes[it]
+            onChanged()
+        },
+        Modifier.fillMaxWidth(),
+    )
     Hairline()
     Label("Health Connect")
     val missing = HealthConnectGateway.ALL - hc.granted
